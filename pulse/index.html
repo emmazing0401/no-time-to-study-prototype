@@ -54,13 +54,13 @@ main{flex:1;overflow-y:auto;padding:0 16px 16px;-webkit-overflow-scrolling:touch
 .view{display:none}.view.on{display:block}
 </style>
   <div class="hdr">
-    <h1>Upcoming</h1>
-    <div class="seg" role="tablist" aria-label="Upcoming views">
+    <h1 id="title">Upcoming</h1>
+    <div id="upCtl"><div class="seg" role="tablist" aria-label="Upcoming views">
       <button role="tab" aria-selected="true" data-v="month" id="t-month">Month</button>
       <button role="tab" aria-selected="false" data-v="week" id="t-week">Week</button>
       <button role="tab" aria-selected="false" data-v="list" id="t-list">List</button>
     </div>
-    <div class="chips" id="chips" aria-label="Filter by course"></div>
+    <div class="chips" id="chips" aria-label="Filter by course"></div></div>
   </div>
 
   <main id="main">
@@ -124,6 +124,22 @@ h3.dl{font-size:13px;color:var(--mut);margin:16px 0 6px;font-weight:700}
     </section>
 
     <section class="view" id="v-list"><div id="llist"></div></section>
+<style>
+.card{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--app);padding:0;margin-top:14px;box-shadow:0 2px 8px rgba(10,20,40,.06)}
+.ban{height:86px}
+.card .cb{padding:12px 14px}
+.card .cb b{display:block;font-size:17px}
+.card .cb span{font-size:13px;color:var(--mut)}
+.card .cnt{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.nt{display:flex;gap:12px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;padding:14px 2px}
+.nt i{width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:15px}
+.nt .tx{flex:1}.nt .tx b{display:block;font-size:14px}.nt .tx span{font-size:12px;color:var(--mut)}
+.nt.new{background:var(--upS);border-radius:10px;padding-inline:10px}
+.badge{position:absolute;top:-4px;right:-10px;background:var(--late);color:#fff;font-size:10px;font-weight:800;border-radius:999px;padding:1px 6px}
+.ic{position:relative;display:inline-block}
+</style>
+    <section class="view" id="v-courses"><div id="clist"></div></section>
+    <section class="view" id="v-notif"><div id="nlist"></div></section>
   </main>
 
 <style>
@@ -153,9 +169,9 @@ input.txt,textarea{width:100%;font:16px/1.4 inherit;font-family:inherit;padding:
 .small{font-size:12px;color:var(--mut);margin-top:12px}
 </style>
   <nav class="tabs" aria-label="App sections">
-    <button class="on" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Upcoming</button>
-    <button data-off="Courses"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Courses</button>
-    <button data-off="Notifications"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21h4"/></svg>Notifications</button>
+    <button class="on" data-tab="up" aria-current="page"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></span>Upcoming</button>
+    <button data-tab="courses"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></span>Courses</button>
+    <button data-tab="notif"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21h4"/></svg><span class="badge" id="nb"></span></span>Notifications</button>
   </nav>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -308,7 +324,7 @@ $("phone").addEventListener("click",e=>{if(T&&!e.target.closest(".tbar,#rateOv,#
 
 function startSession(){
   const pid=$("pid").value.trim()||("P"+(load().length+1));
-  seed();view="month";ym={y:TODAY.getFullYear(),m:TODAY.getMonth()};sel=new Date(TODAY);sf=null;cf=null;wk=sow(TODAY);setView("month");
+  seed();seen=false;tab="up";setTab("up");view="month";ym={y:TODAY.getFullYear(),m:TODAY.getMonth()};sel=new Date(TODAY);sf=null;cf=null;wk=sow(TODAY);setView("month");
   T={pid,i:0,res:[]};$("startOv").classList.remove("on");showTask();
 }
 $("startTest").onclick=startSession;
@@ -336,9 +352,29 @@ function panel(){
 
 /* ---------- app ---------- */
 document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>setView(b.dataset.v));
-function setView(v){view=v;document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-selected",x.dataset.v===v));
+function setView(v){view=v;if(tab!=="up"){tab="up";setTab("up")}document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-selected",x.dataset.v===v));
   document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));if(v==="week")autoHit("T5");$("main").scrollTop=0;render()}
-document.querySelectorAll("[data-off]").forEach(b=>b.onclick=()=>toast(`${b.dataset.off} is not part of this test`));
+let tab="up",seen=false;
+const BAN={DPM:"linear-gradient(135deg,#2f6f8f,#8fc3d6)",COMP:"linear-gradient(135deg,#4b5d2a,#a9c46c)",B55:"linear-gradient(135deg,#7a4b2a,#d9a066)",B84:"linear-gradient(135deg,#3b3f7a,#9097d6)"};
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+function setTab(t){tab=t;document.querySelectorAll(".tabs button").forEach(x=>{const on=x.dataset.tab===t;x.classList.toggle("on",on);on?x.setAttribute("aria-current","page"):x.removeAttribute("aria-current")});
+  $("title").textContent=t==="up"?"Upcoming":t==="courses"?"Courses":"Notifications";$("upCtl").style.display=t==="up"?"":"none";
+  if(t==="notif")seen=true;
+  document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",t==="up"?x.id==="v-"+view:x.id==="v-"+t));$("main").scrollTop=0;render()}
+function courses(){
+  $("clist").innerHTML=Object.keys(C).map(k=>{const L=acts.filter(a=>a.c===k);const n={up:0,late:0};L.forEach(a=>{const x=st(a);if(x!=="done")n[x]++});
+    return `<button class="card" data-c="${k}"><div class="ban" style="background:${BAN[k]}"></div><div class="cb"><b>${C[k]}</b><span>${CN[k]} · Fall 2026</span>
+    <div class="cnt"><span class="tag up">${n.up} UPCOMING</span>${n.late?`<span class="tag late">${n.late} OVERDUE</span>`:""}</div></div></button>`}).join("");
+  $("clist").querySelectorAll(".card").forEach(b=>b.onclick=()=>{cf=b.dataset.c;if(cf==="COMP")autoHit("T3");toast(`Showing ${C[cf]} only`);setTab("up")})}
+function notes(){const L=[];
+  acts.filter(a=>st(a)==="late").forEach(a=>L.push({a,k:"late",t:`Overdue: ${a.title}`,d:`${C[a.c]} · was due ${fmt(a.date)}, ${a.time}`,when:a.date}));
+  acts.filter(a=>!a.done&&a.date>=TODAY&&(a.date-TODAY)/864e5<=2).forEach(a=>L.push({a,k:"up",t:`Due ${same(a.date,TODAY)?"today":(a.date-TODAY)/864e5<1.5?"tomorrow":"in 2 days"}: ${a.title}`,d:`${C[a.c]} · ${fmt(a.date)}, ${a.time}`,when:new Date(TODAY.getTime()-1)}));
+  acts.filter(a=>a.done&&a.date<TODAY&&(TODAY-a.date)/864e5<=4).forEach(a=>L.push({a,k:"done",t:`Feedback available: ${a.title}`,d:`${C[a.c]} · submitted ${fmt(a.date)}`,when:a.date}));
+  return L.sort((x,y)=>y.when-x.when)}
+function notif(){const L=notes();const ic={late:"!",up:"⏰",done:"✓"};
+  $("nlist").innerHTML=L.length?L.map((n,i)=>`<button class="nt" data-id="${n.a.id}"><i style="background:var(--${n.k}S);color:var(--${n.k})">${ic[n.k]}</i><div class="tx"><b>${esc(n.t)}</b><span>${esc(n.d)}</span></div></button>`).join(""):`<div class="empty" style="margin-top:14px">No notifications.</div>`;
+  $("nlist").querySelectorAll(".nt").forEach(b=>b.onclick=()=>openItem(+b.dataset.id))}
+function badge(){const n=seen?0:notes().filter(x=>x.k!=="done").length;$("nb").textContent=n||"";$("nb").style.display=n?"":"none"}
 $("pm").onclick=()=>{ym.m--;if(ym.m<0){ym.m=11;ym.y--}sf=null;render()};
 $("nm").onclick=()=>{ym.m++;if(ym.m>11){ym.m=0;ym.y++}sf=null;render()};
 $("pw").onclick=()=>{wk.setDate(wk.getDate()-7);sel=new Date(wk);render()};
@@ -396,7 +432,7 @@ function list(){
   L.forEach(a=>{const k=fmt(a.date);if(k!==last){h+=`<h3 class="dl">${same(a.date,TODAY)?"Today · ":""}${k}</h3>`;last=k}h+=row(a)});
   $("llist").innerHTML=h||`<div class="empty" style="margin-top:14px">Nothing to show.</div>`;bind($("llist"));
 }
-function render(){chips();if(view==="month")month();else if(view==="week")week();else list()}
+function render(){badge();if(tab==="courses")return courses();if(tab==="notif")return notif();chips();if(view==="month")month();else if(view==="week")week();else list()}
 
 render();panel();
 if(location.hash==="#explore")$("startOv").classList.remove("on");else $("startOv").classList.add("on");
