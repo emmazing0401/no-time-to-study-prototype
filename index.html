@@ -279,7 +279,7 @@ V.s02=()=>scr('',top('s01'),`<div style="text-align:center;margin:6px 0 34px"><s
 <label class="lbl" for="pw">Password</label><input class="field" id="pw" type="password" autocomplete="current-password" placeholder="••••••••"><p class="err" id="serr"></p>
 <button class="btn" type="submit" style="margin-top:8px">Continue</button></form>
 <p class="small" style="text-align:center;margin:22px 0">or</p><button class="btn ghost" data-act="google">Continue with Google</button>
-<p class="small" style="text-align:center;margin-top:28px">Prototype note: sign-in is simulated. Any email and a 4+ character password works.</p>`);
+<p class="small" style="text-align:center;margin-top:28px">Prototype note: sign-in is simulated. Tap Continue — no email or password needed.</p>`);
 const comRow=c=>`<button class="row" data-act="editC" data-id="${c.id}"><span class="ic" style="background:${TYP[c.type][2]}">${ic(TYP[c.type][1],18)}</span><span class="tx"><b>${esc(c.name)}</b><small>${daysTxt(c.days)} · ${rng(c.s,c.e)}</small></span><span class="chev">›</span></button>`;
 V.s03=()=>scr('',top('s02','<div class="steps"><i class="on"></i><i></i></div><span class="small">1 of 2</span>'),
  `<h2>When are you busy?</h2><p class="sub">Add your regular classes and shifts. We’ll find the gaps around them.</p>
@@ -439,8 +439,8 @@ function trim(c){let changed=false;const nw=[];
 const act={
  dot(el){const c=document.getElementById('car');c.scrollTo({left:c.clientWidth*+el.dataset.i,behavior:'smooth'})},
  signIn(){const em=document.getElementById('em').value.trim(),pw=document.getElementById('pw').value,er=document.getElementById('serr');
-  if(!/^\S+@\S+\.\S+$/.test(em)){er.textContent='Enter a valid email address.';return}if(pw.length<4){er.textContent='Password must be at least 4 characters.';return}
-  S.signed=true;S.user.email=em;go(S.onb?'s06':'s03')},
+  er.textContent='';
+  S.signed=true;if(em)S.user.email=em;go(S.onb?'s06':'s03')},
  google(){S.signed=true;S.cal.google=true;S.user.email='student@gmail.com';toast('Signed in with Google (simulated)');go(S.onb?'s06':'s03')},
  calSheet(){sheet(`<h3>Connect your calendar</h3><p class="sub">We read busy times only — never event details.</p>${[['google','Google Calendar'],['apple','Apple Calendar'],['outlook','Outlook Calendar']].map(([k,l])=>`<button class="row" data-act="calPick" data-v="${k}"><span class="ic" style="background:var(--soft)">${ic('cal',18)}</span><span class="tx"><b>${l}</b><small>${S.cal[k]?'Connected':'Tap to connect'}</small></span><span class="chev">${S.cal[k]?'✓':'›'}</span></button>`).join('')}`)},
  calPick(el){S.cal[el.dataset.v]=true;closeSheet();toast('Calendar connected · busy times imported');go('s05')},
